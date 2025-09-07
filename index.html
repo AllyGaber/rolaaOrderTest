@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolaa webhook</title>
+</head>
+<body>
+    <p id="valueDisplay"></p>
+    <button onclick="order()">Order</button>
+    <button onclick="resetOrders()">Reset Orders</button>
+
+    <script>
+        // Initialize order number from localStorage or 0
+        let orderNum = parseInt(localStorage.getItem("orderNum")) || 0;
+        const display = document.getElementById("valueDisplay");
+        display.innerHTML = orderNum;
+
+        // Array of user IDs as strings to prevent rounding
+        const users = ["1140009396437528637", "1332523224684167242", "1094432024930033685"];
+
+        // Webhook URL (global)
+        const webhookURL = "https://discord.com/api/webhooks/1414080457238253578/DOlQTE2yFiVHYMMNsMHaFaHpnEfy1D-bGB06b9IKg7kl8r_xWFA3V09iMiJ0afOYLLET";
+
+        function order() {
+            // Increment order
+            orderNum++;
+            display.innerHTML = orderNum;
+            localStorage.setItem("orderNum", orderNum);
+
+            // Pick a random user ID every function run
+            const randomUserId = "<@" + users[Math.floor(Math.random() * users.length)] + ">";
+            
+            // Prepare message combining order number and random user
+            const content = {
+                content: `Order number ${orderNum}\nRandom user: ${randomUserId}`
+            };
+
+            // Send webhook
+            fetch(webhookURL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(content),
+            })
+            .then(response => {
+                if (response.ok) {
+                    console.log('Message sent successfully!');
+                } else {
+                    console.error('Failed to send message:', response.status, response.statusText);
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+            });
+        }
+
+        function resetOrders() {
+            orderNum = 0;
+            localStorage.setItem("orderNum", 0);
+            display.innerHTML = orderNum;
+
+            const content = { content: "Order numbers successfully reset" };
+
+            fetch(webhookURL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(content),
+            })
+            .then(response => {
+                if (response.ok) {
+                    console.log('Reset message sent successfully!');
+                } else {
+                    console.error('Failed to send reset message:', response.status, response.statusText);
+                }
+            })
+            .catch(error => {
+                console.error('Error sending reset message:', error);
+            });
+        }
+    </script>
+</body>
+</html>
